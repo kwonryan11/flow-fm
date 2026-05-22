@@ -29,11 +29,13 @@ export function Button({
   variant = "secondary",
   size = "md",
   className = "",
+  type = "button",
   children,
   ...rest
 }: Props) {
   return (
     <button
+      type={type}
       {...rest}
       className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors ${variantCls[variant]} ${sizeCls[size]} ${className}`}
     >

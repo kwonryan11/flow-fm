@@ -9,16 +9,13 @@ const STATUS_FLOW: { key: SgStatus; label: string }[] = [
   { key: "출고완료", label: "출고 완료" },
 ];
 
-function getStepState(
-  stepKey: SgStatus,
-  currentStatus: SgStatus,
-  isFlagged: boolean
-): "done" | "current" | "flagged" | "pending" {
+type NodeState = "done" | "current" | "pending";
+
+function getStepState(stepKey: SgStatus, currentStatus: SgStatus): NodeState {
   const order: SgStatus[] = ["작업대기", "작업중", "작업완료", "출고완료"];
   const stepIdx    = order.indexOf(stepKey);
   const currentIdx = order.indexOf(currentStatus);
 
-  if (isFlagged && stepKey === currentStatus) return "flagged";
   if (stepIdx < currentIdx) return "done";
   if (stepIdx === currentIdx) return "current";
   return "pending";
@@ -31,100 +28,92 @@ export function StatusStepper({
   status: SgStatus;
   isFlagged?: boolean;
 }) {
-  // 보류·오류·취소는 진행 중인 상태 기준 마지막 정상 상태로 매핑
+  // 보류·취소: 진행이 멈춘 시점을 보여주기 위해 "작업중"으로 매핑
   const displayStatus: SgStatus =
-    status === "보류" || status === "오류" || status === "취소"
-      ? "작업중"
-      : status;
+    status === "보류" || status === "취소" ? "작업중" : status;
 
-  const isAbnormal = status === "보류" || status === "오류" || status === "취소";
+  const allDone = displayStatus === "출고완료";
 
   return (
-    <div
-      className="flex items-center px-6 py-4 rounded-lg gap-0"
-      style={{ background: "#3b4258" }}
-    >
-      {STATUS_FLOW.map((step, i) => {
-        const state = getStepState(step.key, displayStatus, isAbnormal && step.key === displayStatus);
-        const isLast = i === STATUS_FLOW.length - 1;
+    <div className="bg-white border border-[var(--border)] rounded-md px-6 py-4">
+      <div className="flex items-start">
+        {STATUS_FLOW.map((step, i) => {
+          const state = getStepState(step.key, displayStatus);
+          const isLast = i === STATUS_FLOW.length - 1;
+          // 다음 노드가 done/current 이면 연결선을 채워서 진행 경로 시각화
+          const nextState =
+            !isLast ? getStepState(STATUS_FLOW[i + 1].key, displayStatus) : null;
+          const connectorFilled = state === "done";
 
-        return (
-          <div key={step.key} className="flex items-center flex-1 last:flex-none">
-            {/* Step node */}
-            <div className="flex flex-col items-center gap-2">
-              <StepNode state={state} flagged={isAbnormal && state === "current"} status={status} />
-              <span
-                className="text-[12px] whitespace-nowrap font-medium"
-                style={{
-                  color:
-                    state === "done" || state === "current" || state === "flagged"
-                      ? "#ffffff"
-                      : "#8b93a8",
-                }}
-              >
-                {step.label}
-              </span>
+          return (
+            <div key={step.key} className="flex items-start flex-1 last:flex-none">
+              {/* Node + label */}
+              <div className="flex flex-col items-center gap-1.5 shrink-0 w-[88px]">
+                <StepNode state={state} isFlagged={isFlagged && state === "current"} />
+                <div
+                  className={`text-[12px] font-medium leading-tight text-center whitespace-nowrap ${
+                    state === "done"
+                      ? "text-[var(--text)]"
+                      : state === "current"
+                      ? "text-[var(--primary)]"
+                      : "text-[var(--muted)]"
+                  }`}
+                >
+                  {step.label}
+                </div>
+              </div>
+
+              {/* Connector */}
+              {!isLast && (
+                <div className="flex-1 mt-[11px] mx-1">
+                  <div
+                    className="h-[2px] rounded-full"
+                    style={{
+                      background: connectorFilled ? "var(--primary)" : "#e5e7eb",
+                    }}
+                  />
+                </div>
+              )}
             </div>
+          );
+        })}
 
-            {/* Connector line */}
-            {!isLast && (
-              <div
-                className="h-[2px] flex-1 mx-2 mb-5 rounded-full"
-                style={{
-                  background: state === "done" ? "#6b7db5" : "#545d7a",
-                }}
-              />
-            )}
+        {/* 보류 배지 (우측 분리, 톤다운) */}
+        {isFlagged && (
+          <div className="flex flex-col items-center gap-1.5 shrink-0 w-[88px] pl-2 border-l border-[var(--border)] ml-2">
+            <div className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              ⏸
+            </div>
+            <div className="text-[12px] font-medium leading-tight text-amber-700">{status}</div>
           </div>
-        );
-      })}
+        )}
 
-      {/* 보류·오류 배지 */}
-      {isAbnormal && (
-        <div className="ml-6 shrink-0 flex flex-col items-center gap-2">
-          <div
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold border-2"
-            style={{
-              background: status === "오류" ? "#dc2626" : "#d97706",
-              borderColor: status === "오류" ? "#fca5a5" : "#fcd34d",
-              color: "#fff",
-            }}
-          >
-            {status === "오류" ? "!" : "⏸"}
+        {/* 완료 시 우측에 작은 마크 */}
+        {allDone && (
+          <div className="shrink-0 ml-3 mt-1 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5 font-medium">
+            ✓ 완료
           </div>
-          <span
-            className="text-[12px] font-medium"
-            style={{ color: status === "오류" ? "#fca5a5" : "#fcd34d" }}
-          >
-            {status}
-          </span>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-function StepNode({
-  state,
-  flagged,
-  status,
-}: {
-  state: "done" | "current" | "flagged" | "pending";
-  flagged: boolean;
-  status: SgStatus;
-}) {
-  const base =
-    "w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all";
-
+function StepNode({ state, isFlagged }: { state: NodeState; isFlagged: boolean }) {
   if (state === "done") {
     return (
       <div
-        className={base}
-        style={{ background: "#4f5e8a", borderColor: "#6b7db5" }}
+        className="w-7 h-7 rounded-full flex items-center justify-center"
+        style={{ background: "var(--primary)" }}
       >
-        {/* checkmark */}
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M2.5 7L5.5 10L11.5 4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+          <path
+            d="M2.5 7L5.5 10L11.5 4"
+            stroke="white"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </div>
     );
@@ -133,31 +122,22 @@ function StepNode({
   if (state === "current") {
     return (
       <div
-        className={base}
-        style={{ background: "#4f5e8a", borderColor: "#a0aec0" }}
+        className={`w-7 h-7 rounded-full flex items-center justify-center bg-white border-2 ${
+          isFlagged ? "border-amber-400" : "border-[var(--primary)]"
+        }`}
       >
-        {/* inner dot */}
-        <div className="w-3 h-3 rounded-full" style={{ background: "#ffffff" }} />
-      </div>
-    );
-  }
-
-  if (state === "flagged") {
-    const col = status === "오류" ? "#dc2626" : "#d97706";
-    return (
-      <div className={base} style={{ background: col, borderColor: "#fff" }}>
-        <div className="w-3 h-3 rounded-full" style={{ background: "#fff" }} />
+        <div
+          className="w-2.5 h-2.5 rounded-full"
+          style={{ background: isFlagged ? "#d97706" : "var(--primary)" }}
+        />
       </div>
     );
   }
 
   // pending
   return (
-    <div
-      className={base}
-      style={{ background: "transparent", borderColor: "#545d7a" }}
-    >
-      <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#545d7a" }} />
+    <div className="w-7 h-7 rounded-full bg-white border-2 border-[var(--border-strong)] flex items-center justify-center">
+      <div className="w-2 h-2 rounded-full bg-[var(--border-strong)]" />
     </div>
   );
 }

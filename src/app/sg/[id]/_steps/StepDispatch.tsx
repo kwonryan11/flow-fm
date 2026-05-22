@@ -4,25 +4,30 @@ import { useState } from "react";
 import { Card } from "@/components/Card";
 import { Button } from "@/components/Button";
 import { StatusBadge } from "@/components/StatusBadge";
-import type { Sg } from "@/lib/types";
+import type { DispatchStatus, Sg, TransportType } from "@/lib/types";
 
 interface Props {
   sg: Sg;
-  done: boolean;
-  isCurrent: boolean;
-  onComplete: () => void;
+  dispatchStatus: DispatchStatus;
+  onDispatchComplete: () => void;
 }
 
-export function StepDispatch({ sg, done, isCurrent, onComplete }: Props) {
+export function StepDispatch({ sg, dispatchStatus, onDispatchComplete }: Props) {
   const [assignee, setAssignee] = useState<"고객사" | "AM" | "FM">(sg.dispatch.assignee ?? "FM");
-  const dispatchStatus = done ? "Completed" : sg.dispatch.status;
+  const [transportType, setTransportType] = useState<TransportType | null>(
+    sg.dispatch.transportType ?? null
+  );
+  const [carrier, setCarrier] = useState<string>(sg.dispatch.carrier ?? "");
+  const [consolidationId, setConsolidationId] = useState<string>(sg.dispatch.consolidationId ?? "");
+  const done = dispatchStatus === "Completed";
+  const isLtl = transportType === "LTL" || transportType === "혼적";
 
   return (
     <div className="space-y-5">
-      <Card title="⑤ 배차 정보 입력" action={
+      <Card title="배차 정보 입력 (병렬 트랙)" action={
         <div className="flex items-center gap-3">
           <span className="text-[12px] text-[var(--muted)]">
-            {done ? "완료된 단계" : isCurrent ? "지금 해야 할 작업" : "대기 중"}
+            {done ? "배차 확정됨" : "메인 흐름과 병렬로 진행"}
           </span>
           <StatusBadge status={dispatchStatus} />
         </div>
@@ -30,6 +35,60 @@ export function StepDispatch({ sg, done, isCurrent, onComplete }: Props) {
         <div className="space-y-4">
           <div className="text-[12px] text-[var(--muted)]">
             배차는 패킹·상차 준비와 병렬로 진행할 수 있습니다. 메인 작업 상태와는 별도로 관리됩니다.
+          </div>
+
+          {/* 운송 유형 — 정산·일정의 기준 */}
+          <div className="border border-[var(--border)] rounded p-3 space-y-3 bg-[var(--bg)]">
+            <div>
+              <div className="text-[12px] text-[var(--muted)] mb-1.5">
+                운송 유형 <span className="text-red-600">*</span>
+              </div>
+              <div className="flex gap-1.5">
+                {(["FTL", "LTL", "혼적"] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTransportType(t)}
+                    disabled={done}
+                    className={`h-8 px-3 rounded text-[12px] border flex-1 ${
+                      transportType === t
+                        ? "bg-blue-50 text-blue-700 border-blue-200 font-medium"
+                        : "bg-white text-[var(--text)] border-[var(--border)]"
+                    } disabled:opacity-50`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <div className="text-[11px] text-[var(--muted)] mt-1.5 leading-relaxed">
+                {transportType === "FTL" && "차량 1대 단독 사용 — 차량당 단가, 직배송 가능."}
+                {transportType === "LTL" && "다른 화주 화물과 혼적 — 무게/CBM 단가, 허브 경유."}
+                {transportType === "혼적" && "같은 거래처/권역의 여러 출고를 한 차량에 묶음."}
+                {!transportType && "FTL(차량 단독) / LTL(다른 화주와 혼적) / 혼적(같은 거래처 묶음)"}
+              </div>
+            </div>
+
+            <div className={`grid ${isLtl ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
+              <Field label="운송사">
+                <input
+                  className={inputCls}
+                  value={carrier}
+                  onChange={(e) => setCarrier(e.target.value)}
+                  placeholder="예: CJ대한통운 / 한진 / 자체 위탁"
+                  disabled={done}
+                />
+              </Field>
+              {isLtl && (
+                <Field label="공동 적재 ID">
+                  <input
+                    className={inputCls}
+                    value={consolidationId}
+                    onChange={(e) => setConsolidationId(e.target.value)}
+                    placeholder="예: CON-20260520-A03"
+                    disabled={done}
+                  />
+                </Field>
+              )}
+            </div>
           </div>
 
           <div>
@@ -72,11 +131,11 @@ export function StepDispatch({ sg, done, isCurrent, onComplete }: Props) {
             <div className="border border-[var(--border)] rounded p-3 bg-[var(--bg)]">
               <div className="text-[13px] font-medium mb-2">{assignee} 배차 요청 토스</div>
               <div className="text-[12px] text-[var(--muted)] mb-3">
-                확정 수량, 착지, 출고일, 예상 Pallet/Carton 수, 특이사항, 사전 배차 여부가 함께 전달됩니다.
+                확정 수량, 착지, 출고예정일, 예상 Pallet/Carton 수, 특이사항, 사전 배차 여부가 함께 전달됩니다.
               </div>
               <div className="grid grid-cols-3 gap-2 text-[12px] mb-3">
                 <Mini label="착지" value={sg.destination} />
-                <Mini label="출고일" value={sg.dueDate} />
+                <Mini label="출고예정일" value={sg.dueDate} />
                 <Mini label="예상 Pallet" value={String(sg.simulation?.expectedPallets ?? "-")} />
               </div>
               <div className="flex gap-2">
@@ -94,8 +153,13 @@ export function StepDispatch({ sg, done, isCurrent, onComplete }: Props) {
               {sg.mode === "화물" && (
                 <Button disabled={!done}>BOL 출력</Button>
               )}
-              <Button variant="primary" disabled={done} onClick={onComplete}>
-                {done ? "✓ 배차 완료" : "배차 완료 처리 → 출고완료 단계로"}
+              <Button
+                variant="primary"
+                disabled={done || !transportType}
+                onClick={onDispatchComplete}
+                title={!transportType ? "운송 유형을 선택하세요" : undefined}
+              >
+                {done ? "✓ 배차 완료" : "배차 완료 처리"}
               </Button>
             </div>
           </div>

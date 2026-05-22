@@ -5,7 +5,8 @@ export const sos: So[] = [
     id: "SO-24051",
     sgId: "SG-1042",
     poId: "PO-99123",
-    partner: "에이스코스메틱",
+    customer: "에이스코스메틱",
+    partner: "이마트",
     destination: "이마트 김포물류",
     mode: "화물",
     dueDate: "2026-05-20",
@@ -25,8 +26,10 @@ export const sos: So[] = [
   {
     id: "SO-24052",
     sgId: "SG-1042",
-    poId: "PO-99124",
-    partner: "에이스코스메틱",
+    // PO-99123 — SO-24051 과 같은 PO. 하나의 PO 가 점포 단위로 2개 SO 로 분할된 케이스.
+    poId: "PO-99123",
+    customer: "에이스코스메틱",
+    partner: "이마트",
     destination: "이마트 김포물류",
     mode: "화물",
     dueDate: "2026-05-20",
@@ -45,10 +48,53 @@ export const sos: So[] = [
     ],
   },
   {
+    id: "SO-24062",
+    sgId: "SG-1043",
+    // PO-99201 — SO-24061 과 같은 PO. 1 PO 가 같은 SG 안에서 분할된 케이스 (배송 시 별도 송장).
+    poId: "PO-99201",
+    customer: "디어푸드",
+    partner: "쿠팡",
+    destination: "쿠팡 곤지암",
+    mode: "택배",
+    dueDate: "2026-05-20",
+    status: "작업대기",
+    itemQty: 40,
+    boxQty: 8,
+    palletQty: 0,
+    items: [
+      { sku: "DF-045", name: "건과일믹스 200g", orderedQty: 40, pickedQty: 0, location: "C-02-5" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-19 17:30", by: "FAM 김지원" }],
+  },
+  {
+    id: "SO-24053",
+    sgId: "SG-1042",
+    // PO-99125 — 같은 SG 안의 다른 PO. SO-24051/24052 가 취소돼도 이 SO 는 진행돼야 함 → 문서 재출력 필요
+    poId: "PO-99125",
+    customer: "에이스코스메틱",
+    partner: "이마트",
+    destination: "이마트 김포물류",
+    mode: "화물",
+    dueDate: "2026-05-20",
+    status: "Picked",
+    itemQty: 120,
+    boxQty: 8,
+    palletQty: 1,
+    items: [
+      { sku: "ACE-022", name: "립밤 3.5g", orderedQty: 120, pickedQty: 120, location: "B-04-2" },
+    ],
+    statusHistory: [
+      { status: "작업대기", at: "2026-05-19 09:12", by: "FAM 김지원" },
+      { status: "작업시작", at: "2026-05-20 08:04", by: "FM 박서준" },
+      { status: "Picked", at: "2026-05-20 09:45", by: "현장 이도윤" },
+    ],
+  },
+  {
     id: "SO-24061",
     sgId: "SG-1043",
     poId: "PO-99201",
-    partner: "디어푸드",
+    customer: "디어푸드",
+    partner: "쿠팡",
     destination: "쿠팡 곤지암",
     mode: "택배",
     dueDate: "2026-05-20",
@@ -65,7 +111,8 @@ export const sos: So[] = [
     id: "SO-24071",
     sgId: "SG-1044",
     poId: "PO-99311",
-    partner: "한솔식품",
+    customer: "한솔식품",
+    partner: "롯데마트",
     destination: "롯데마트 양평",
     mode: "화물",
     dueDate: "2026-05-21",
@@ -74,15 +121,10 @@ export const sos: So[] = [
     boxQty: 20,
     palletQty: 1,
     flaggedReason: "재고 부족 확인 필요",
-    exception: {
-      reason: "A-08-2 로케이션 실재고 부족 (요청 200ea, 실재고 140ea)",
-      at: "2026-05-20 10:12",
+    onHold: {
+      reason: "A-08-2 로케이션 실재고 부족 (요청 200ea, 실재고 140ea) — 고객사 부분출고 의사 확인 필요",
+      at: "2026-05-20 10:20",
       by: "FM 박서준",
-      onHold: {
-        at: "2026-05-20 10:20",
-        by: "FM 박서준",
-        reason: "고객사 부분출고 의사 확인 필요",
-      },
       famMemo: "고객사 회신 대기 중. 11시 전 회신 예정.",
     },
     items: [
@@ -98,7 +140,8 @@ export const sos: So[] = [
     id: "SO-24081",
     sgId: "SG-1045",
     poId: "PO-99412",
-    partner: "그린뷰티",
+    customer: "그린뷰티",
+    partner: "올리브영",
     destination: "올리브영 동남권",
     mode: "택배",
     dueDate: "2026-05-19",
@@ -121,36 +164,183 @@ export const sos: So[] = [
     id: "SO-24091",
     sgId: "SG-1046",
     poId: "PO-99502",
-    partner: "테크파트너스",
+    customer: "테크파트너스",
+    partner: "GS네트웍스",
     destination: "GS네트웍스 부평",
     mode: "화물",
     dueDate: "2026-05-21",
-    status: "오류",
+    status: "보류",
     itemQty: 120,
     boxQty: 10,
     palletQty: 1,
     flaggedReason: "Carton Label 미수신",
+    onHold: {
+      reason: "Carton Label 미수신 — 고객사 재발급 요청 대기",
+      at: "2026-05-20 09:00",
+      by: "FM 박서준",
+    },
     items: [
       { sku: "TP-220", name: "케이블 1m", orderedQty: 120, pickedQty: 0, location: "E-03-1" },
     ],
     statusHistory: [
       { status: "작업대기", at: "2026-05-19 16:00", by: "FAM 김지원" },
-      { status: "오류", at: "2026-05-20 09:00", by: "FM 박서준" },
+      { status: "보류", at: "2026-05-20 09:00", by: "FM 박서준" },
     ],
+  },
+  // 같은 PO 가 다른 착지·다른 SG 로 분할된 케이스
+  // PO-99601 (라이프스토어) 가 신세계 의왕 / 신세계 부천 두 점포로 동시 발주
+  {
+    id: "SO-24101",
+    sgId: "SG-1051",
+    poId: "PO-99601",
+    customer: "라이프스토어",
+    partner: "신세계",
+    destination: "신세계 의왕",
+    mode: "화물",
+    dueDate: "2026-05-22",
+    status: "작업대기",
+    itemQty: 240,
+    boxQty: 20,
+    palletQty: 1,
+    items: [
+      { sku: "LS-110", name: "보온병 500ml", orderedQty: 120, pickedQty: 0, location: "F-01-2" },
+      { sku: "LS-205", name: "텀블러 350ml", orderedQty: 120, pickedQty: 0, location: "F-01-3" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 10:00", by: "FAM 김지원" }],
+  },
+  {
+    id: "SO-24102",
+    sgId: "SG-1052",
+    poId: "PO-99601",
+    customer: "라이프스토어",
+    partner: "신세계",
+    destination: "신세계 부천",
+    mode: "화물",
+    dueDate: "2026-05-22",
+    status: "작업대기",
+    itemQty: 180,
+    boxQty: 15,
+    palletQty: 1,
+    items: [
+      { sku: "LS-110", name: "보온병 500ml", orderedQty: 90, pickedQty: 0, location: "F-01-2" },
+      { sku: "LS-205", name: "텀블러 350ml", orderedQty: 90, pickedQty: 0, location: "F-01-3" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 10:00", by: "FAM 김지원" }],
+  },
+  // ─────────────────────────────────────────────────────────────────────
+  // 복합 매트릭스 시나리오 — 2개의 PO 가 공통 점포로 동시 발주
+  //   PO-99710: A(강남), B(송파)         → 2 SO
+  //   PO-99711: A(강남), B(송파), C(분당) → 3 SO
+  //   각 SG (강남·송파·분당) 안에는 1~2개의 SO 가 서로 다른 PO 로 묶여 있음.
+  //   → AM 이 한 PO 를 취소하면 여러 SG 에 동시 영향 (각 SG 에 남은 SO 가 있어 documentsStale)
+  // ─────────────────────────────────────────────────────────────────────
+  {
+    id: "SO-24201",
+    sgId: "SG-1061",
+    poId: "PO-99710",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 강남",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    status: "작업대기",
+    itemQty: 120,
+    boxQty: 10,
+    palletQty: 1,
+    items: [
+      { sku: "CR-100", name: "원두 블렌드 500g", orderedQty: 120, pickedQty: 0, location: "G-02-1" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 14:00", by: "FAM 김지원" }],
+  },
+  {
+    id: "SO-24202",
+    sgId: "SG-1062",
+    poId: "PO-99710",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 송파",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    status: "작업대기",
+    itemQty: 120,
+    boxQty: 10,
+    palletQty: 1,
+    items: [
+      { sku: "CR-100", name: "원두 블렌드 500g", orderedQty: 120, pickedQty: 0, location: "G-02-1" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 14:00", by: "FAM 김지원" }],
+  },
+  {
+    id: "SO-24203",
+    sgId: "SG-1061",
+    poId: "PO-99711",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 강남",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    status: "작업대기",
+    itemQty: 240,
+    boxQty: 20,
+    palletQty: 1,
+    items: [
+      { sku: "CR-220", name: "바닐라 시럽 750ml", orderedQty: 120, pickedQty: 0, location: "G-02-4" },
+      { sku: "CR-221", name: "캐러멜 시럽 750ml", orderedQty: 120, pickedQty: 0, location: "G-02-5" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 14:00", by: "FAM 김지원" }],
+  },
+  {
+    id: "SO-24204",
+    sgId: "SG-1062",
+    poId: "PO-99711",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 송파",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    status: "작업대기",
+    itemQty: 240,
+    boxQty: 20,
+    palletQty: 1,
+    items: [
+      { sku: "CR-220", name: "바닐라 시럽 750ml", orderedQty: 120, pickedQty: 0, location: "G-02-4" },
+      { sku: "CR-221", name: "캐러멜 시럽 750ml", orderedQty: 120, pickedQty: 0, location: "G-02-5" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 14:00", by: "FAM 김지원" }],
+  },
+  {
+    id: "SO-24205",
+    sgId: "SG-1063",
+    poId: "PO-99711",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 분당",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    status: "작업대기",
+    itemQty: 240,
+    boxQty: 20,
+    palletQty: 1,
+    items: [
+      { sku: "CR-220", name: "바닐라 시럽 750ml", orderedQty: 120, pickedQty: 0, location: "G-02-4" },
+      { sku: "CR-221", name: "캐러멜 시럽 750ml", orderedQty: 120, pickedQty: 0, location: "G-02-5" },
+    ],
+    statusHistory: [{ status: "작업대기", at: "2026-05-20 14:00", by: "FAM 김지원" }],
   },
 ];
 
 export const sgs: Sg[] = [
   {
     id: "SG-1042",
-    partner: "에이스코스메틱",
+    customer: "에이스코스메틱",
+    partner: "이마트",
     destination: "이마트 김포물류",
     mode: "화물",
     dueDate: "2026-05-20",
     createdAt: "2026-05-19 09:12",
     status: "작업중",
     currentStep: "inspect",
-    soIds: ["SO-24051", "SO-24052"],
+    soIds: ["SO-24051", "SO-24052", "SO-24053"],
     customerPalletizing: false,
     famRequest: {
       at: "2026-05-19 09:14",
@@ -170,20 +360,22 @@ export const sgs: Sg[] = [
   },
   {
     id: "SG-1043",
-    partner: "디어푸드",
+    customer: "디어푸드",
+    partner: "쿠팡",
     destination: "쿠팡 곤지암",
     mode: "택배",
     dueDate: "2026-05-20",
     createdAt: "2026-05-19 17:30",
     status: "작업대기",
     currentStep: "assign",
-    soIds: ["SO-24061"],
+    soIds: ["SO-24061", "SO-24062"],
     customerPalletizing: false,
     dispatch: { status: "Not Started", assignee: null },
   },
   {
     id: "SG-1044",
-    partner: "한솔식품",
+    customer: "한솔식품",
+    partner: "롯데마트",
     destination: "롯데마트 양평",
     mode: "화물",
     dueDate: "2026-05-21",
@@ -201,18 +393,21 @@ export const sgs: Sg[] = [
   },
   {
     id: "SG-1045",
-    partner: "그린뷰티",
+    customer: "그린뷰티",
+    partner: "올리브영",
     destination: "올리브영 동남권",
     mode: "택배",
     dueDate: "2026-05-19",
     createdAt: "2026-05-18 11:00",
     status: "출고완료",
-    currentStep: "ship",
+    currentStep: "consigneeReceipt",
     soIds: ["SO-24081"],
     customerPalletizing: false,
     dispatch: {
       status: "Completed",
       assignee: "FM",
+      transportType: "FTL",
+      carrier: "CJ대한통운",
       vehicle: "1톤 카고",
       plate: "12가3456",
       driver: "한기수",
@@ -221,13 +416,37 @@ export const sgs: Sg[] = [
     },
   },
   {
+    id: "SG-1041",
+    customer: "베이커리코",
+    partner: "스타벅스",
+    destination: "스타벅스 강남",
+    mode: "택배",
+    dueDate: "2026-05-18",
+    createdAt: "2026-05-17 09:00",
+    status: "거래처입고완료",
+    currentStep: "consigneeReceipt",
+    soIds: [],
+    customerPalletizing: false,
+    dispatch: {
+      status: "Completed",
+      assignee: "고객사",
+      vehicle: "1톤 윙바디",
+      plate: "34나5678",
+      driver: "박재호",
+      driverPhone: "010-9999-1234",
+      loadAt: "2026-05-18 10:00",
+    },
+    consigneeReceiptAt: "2026-05-19",
+  },
+  {
     id: "SG-1046",
-    partner: "테크파트너스",
+    customer: "테크파트너스",
+    partner: "GS네트웍스",
     destination: "GS네트웍스 부평",
     mode: "화물",
     dueDate: "2026-05-21",
     createdAt: "2026-05-19 16:00",
-    status: "오류",
+    status: "보류",
     currentStep: "assign",
     soIds: ["SO-24091"],
     customerPalletizing: false,
@@ -236,6 +455,78 @@ export const sgs: Sg[] = [
       by: "FAM 김지원",
       content: "Carton Label 재발급 요청하였습니다. 수신 후 진행 부탁드려요.",
     },
+    dispatch: { status: "Not Started", assignee: null },
+  },
+  // PO-99601 분할 — 같은 PO 가 다른 SG 두 곳에 묶임 (착지 별로 SG 분리)
+  {
+    id: "SG-1051",
+    customer: "라이프스토어",
+    partner: "신세계",
+    destination: "신세계 의왕",
+    mode: "화물",
+    dueDate: "2026-05-22",
+    createdAt: "2026-05-20 10:00",
+    status: "작업대기",
+    currentStep: "assign",
+    soIds: ["SO-24101"],
+    customerPalletizing: false,
+    dispatch: { status: "Not Started", assignee: null },
+  },
+  {
+    id: "SG-1052",
+    customer: "라이프스토어",
+    partner: "신세계",
+    destination: "신세계 부천",
+    mode: "화물",
+    dueDate: "2026-05-22",
+    createdAt: "2026-05-20 10:00",
+    status: "작업대기",
+    currentStep: "assign",
+    soIds: ["SO-24102"],
+    customerPalletizing: false,
+    dispatch: { status: "Not Started", assignee: null },
+  },
+  // 매트릭스 시나리오 — 각 SG 가 1~2개 SO 를 가지며, 서로 다른 PO 의 SO 가 한 SG 안에 섞임
+  {
+    id: "SG-1061",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 강남",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    createdAt: "2026-05-20 14:00",
+    status: "작업대기",
+    currentStep: "assign",
+    soIds: ["SO-24201", "SO-24203"], // PO-99710 + PO-99711
+    customerPalletizing: false,
+    dispatch: { status: "Not Started", assignee: null },
+  },
+  {
+    id: "SG-1062",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 송파",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    createdAt: "2026-05-20 14:00",
+    status: "작업대기",
+    currentStep: "assign",
+    soIds: ["SO-24202", "SO-24204"], // PO-99710 + PO-99711
+    customerPalletizing: false,
+    dispatch: { status: "Not Started", assignee: null },
+  },
+  {
+    id: "SG-1063",
+    customer: "커피로스터스",
+    partner: "스타벅스",
+    destination: "스타벅스 분당",
+    mode: "화물",
+    dueDate: "2026-05-23",
+    createdAt: "2026-05-20 14:00",
+    status: "작업대기",
+    currentStep: "assign",
+    soIds: ["SO-24205"], // PO-99711 only (C 점포는 PO-99711 에만)
+    customerPalletizing: false,
     dispatch: { status: "Not Started", assignee: null },
   },
 ];
@@ -248,4 +539,63 @@ export function getSo(id: string) {
 }
 export function getSosBySg(sgId: string) {
   return sos.filter((s) => s.sgId === sgId);
+}
+/** 같은 PO 를 공유하는 SO 들 (자기 자신 제외). */
+export function getSiblingSosByPo(soId: string) {
+  const target = sos.find((s) => s.id === soId);
+  if (!target) return [];
+  return sos.filter((s) => s.poId === target.poId && s.id !== soId);
+}
+
+/**
+ * SG 의 effective Palletize 시뮬레이션 결과.
+ *  - 택배 → null (파렛트 개념 없음)
+ *  - 고객사 지정 팔레타이징인 경우: 고객사가 제공한 데이터(simulation 필드)가 있으면 그것만,
+ *    없으면 null (자동 산출하지 않음 — 고객사 데이터 수신 대기)
+ *  - 고객사 지정이 아닌 경우: simulation 있으면 그대로, 없으면 SO 들의 boxQty/palletQty 로 자동 산출
+ */
+export function getEffectiveSimulation(
+  sg: { id: string; mode: "화물" | "택배"; customerPalletizing?: boolean; simulation?: { expectedPallets: number; composition: { pallet: number; boxes: number; weight: number }[] } }
+): { expectedPallets: number; composition: { pallet: number; boxes: number; weight: number }[]; auto: boolean } | null {
+  if (sg.mode !== "화물") return null;
+  if (sg.simulation) {
+    return { ...sg.simulation, auto: false };
+  }
+  // 고객사 지정 팔레타이징인데 데이터가 없으면 자동 산출하지 않음 (수신 대기)
+  if (sg.customerPalletizing) return null;
+  // 시스템 자동 산출 (고객사 지정 없을 때만)
+  const sgSos = sos.filter((s) => s.sgId === sg.id);
+  const totalBox = sgSos.reduce((a, s) => a + s.boxQty, 0);
+  const totalPallet = Math.max(1, sgSos.reduce((a, s) => a + s.palletQty, 0));
+  const avgBoxPerPallet = Math.ceil(totalBox / totalPallet);
+  const weightPerBox = 16; // 가정 (kg)
+  const composition: { pallet: number; boxes: number; weight: number }[] = [];
+  let remaining = totalBox;
+  for (let i = 1; i <= totalPallet; i++) {
+    const boxes = i < totalPallet ? avgBoxPerPallet : remaining;
+    composition.push({ pallet: i, boxes, weight: boxes * weightPerBox });
+    remaining -= boxes;
+  }
+  return { expectedPallets: totalPallet, composition, auto: true };
+}
+
+/** SO 의 SKU 별 effective 주문 수량 (AM 이 PO 수정한 경우 override 반영). */
+export function effectiveOrderedQty(
+  so: { items: { sku: string; orderedQty: number }[] },
+  sku: string,
+  itemOverrides?: Record<string, number>
+): number {
+  if (itemOverrides && sku in itemOverrides) return itemOverrides[sku];
+  return so.items.find((i) => i.sku === sku)?.orderedQty ?? 0;
+}
+
+/** SO 의 effective 전체 주문 수량 (override 반영). */
+export function effectiveTotalOrderedQty(
+  so: { items: { sku: string; orderedQty: number }[] },
+  itemOverrides?: Record<string, number>
+): number {
+  return so.items.reduce(
+    (acc, it) => acc + (itemOverrides?.[it.sku] ?? it.orderedQty),
+    0
+  );
 }
